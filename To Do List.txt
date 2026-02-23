@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>To Do List</title>
+    <style>
+        body{
+            font-family: Arial;
+            background:#f4f4f4;
+            padding:30px;
+        }
+        .container{
+            max-width:600px;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+        h2{text-align:center}
+
+        input,button{
+            padding:8px;
+            margin:5px 0;
+        }
+
+        ul{
+            list-style:none;
+            padding:0;
+        }
+
+        li{
+            padding:10px;
+            margin-top:10px;
+            background:#eee;
+            border-radius:6px;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+        }
+
+        .completed{
+            text-decoration:line-through;
+            color:gray;
+        }
+
+        .btns button{
+            margin-left:5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>To Do List</h2>
+
+<input type="text" id="taskInput" placeholder="Enter task">
+<input type="datetime-local" id="taskDate">
+
+<br>
+
+<button onclick="addTask()">Add Task</button>
+<button onclick="deleteAll()">Delete All</button>
+
+<ul id="taskList"></ul>
+
+</div>
+
+<script>
+
+let tasks = [];
+
+function addTask(){
+
+    let textInput = document.getElementById("taskInput");
+    let dateInput = document.getElementById("taskDate");
+
+    let text = textInput.value.trim();
+    let date = dateInput.value;
+
+    if(text === ""){
+        alert("Enter task");
+        return;
+    }
+
+    tasks.push({
+        text:text,
+        date:date,
+        completed:false
+    });
+
+    textInput.value = "";
+    dateInput.value = "";
+
+    render();
+}
+
+function render(){
+
+    let ul = document.getElementById("taskList");
+    ul.innerHTML="";
+
+    tasks.forEach((task,index)=>{
+
+        let li=document.createElement("li");
+
+        let info=document.createElement("span");
+        info.innerHTML = task.text + "<br><small>" + (task.date || "") + "</small>";
+
+        if(task.completed){
+            info.classList.add("completed");
+        }
+
+        let btnDiv=document.createElement("div");
+        btnDiv.className="btns";
+
+        // complete button
+        let doneBtn=document.createElement("button");
+        doneBtn.innerText="✓";
+        doneBtn.onclick=function(){
+            task.completed = !task.completed;
+            render();
+        };
+
+        // edit button
+        let editBtn=document.createElement("button");
+        editBtn.innerText="Edit";
+        editBtn.onclick=function(){
+
+            let newText = prompt("Edit task", task.text);
+            if(newText !== null && newText.trim() !== ""){
+                task.text = newText.trim();
+            }
+
+            let newDate = prompt("Edit date (YYYY-MM-DDTHH:MM)", task.date);
+            if(newDate !== null){
+                task.date = newDate;
+            }
+
+            render();
+        };
+
+        // delete button
+        let delBtn=document.createElement("button");
+        delBtn.innerText="Delete";
+        delBtn.onclick=function(){
+            tasks.splice(index,1);
+            render();
+        };
+
+        btnDiv.append(doneBtn,editBtn,delBtn);
+        li.append(info,btnDiv);
+        ul.append(li);
+    });
+}
+
+function deleteAll(){
+    if(confirm("Delete all tasks?")){
+        tasks = [];
+        render();
+    }
+}
+
+</script>
+
+</body>
+</html>
